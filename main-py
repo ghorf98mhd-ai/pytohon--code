@@ -1,0 +1,335 @@
+# Loughati - Learn English & Spanish
+# App sghir b Python, bla libraries, ghir stdlib.
+# Run: python loughati.py
+
+import json
+import os
+import random
+
+# L kalemat: English, Spanish, Darija
+words = [
+    # Greetings
+    {"en": "Hello", "es": "Hola", "ar": "Salam", "cat": "Greetings"},
+    {"en": "Thank you", "es": "Gracias", "ar": "Shukran", "cat": "Greetings"},
+    {"en": "Good morning", "es": "Buenos días", "ar": "Sbah lkhir", "cat": "Greetings"},
+    {"en": "Good night", "es": "Buenas noches", "ar": "Lila sa3ida", "cat": "Greetings"},
+    {"en": "Goodbye", "es": "Adiós", "ar": "Bslama", "cat": "Greetings"},
+    {"en": "Please", "es": "Por favor", "ar": "3afak", "cat": "Greetings"},
+    {"en": "Yes", "es": "Sí", "ar": "Ah", "cat": "Greetings"},
+    {"en": "No", "es": "No", "ar": "La", "cat": "Greetings"},
+    {"en": "How are you?", "es": "¿Cómo estás?", "ar": "Labas? Kidayer?", "cat": "Greetings"},
+    {"en": "I am fine", "es": "Estoy bien", "ar": "Ana bikhir", "cat": "Greetings"},
+    # Family
+    {"en": "Family", "es": "Familia", "ar": "L3a2ila", "cat": "Family"},
+    {"en": "Mother", "es": "Madre", "ar": "Lwalida", "cat": "Family"},
+    {"en": "Father", "es": "Padre", "ar": "Lwalid", "cat": "Family"},
+    {"en": "Brother", "es": "Hermano", "ar": "Khouya", "cat": "Family"},
+    {"en": "Sister", "es": "Hermana", "ar": "Khti", "cat": "Family"},
+    {"en": "Son", "es": "Hijo", "ar": "Weldi", "cat": "Family"},
+    {"en": "Daughter", "es": "Hija", "ar": "Benti", "cat": "Family"},
+    {"en": "Friend", "es": "Amigo", "ar": "Sahbi", "cat": "Family"},
+    # Numbers
+    {"en": "One", "es": "Uno", "ar": "Wahed", "cat": "Numbers"},
+    {"en": "Two", "es": "Dos", "ar": "Jouj", "cat": "Numbers"},
+    {"en": "Three", "es": "Tres", "ar": "Tlata", "cat": "Numbers"},
+    {"en": "Four", "es": "Cuatro", "ar": "Rb3a", "cat": "Numbers"},
+    {"en": "Five", "es": "Cinco", "ar": "Khamsa", "cat": "Numbers"},
+    {"en": "Six", "es": "Seis", "ar": "Setta", "cat": "Numbers"},
+    {"en": "Seven", "es": "Siete", "ar": "Seb3a", "cat": "Numbers"},
+    {"en": "Eight", "es": "Ocho", "ar": "Tmania", "cat": "Numbers"},
+    {"en": "Nine", "es": "Nueve", "ar": "Tes3oud", "cat": "Numbers"},
+    {"en": "Ten", "es": "Diez", "ar": "3achra", "cat": "Numbers"},
+    # Colors
+    {"en": "Red", "es": "Rojo", "ar": "Hmar", "cat": "Colors"},
+    {"en": "Blue", "es": "Azul", "ar": "Zra9", "cat": "Colors"},
+    {"en": "Green", "es": "Verde", "ar": "Khdar", "cat": "Colors"},
+    {"en": "Yellow", "es": "Amarillo", "ar": "Sfar", "cat": "Colors"},
+    {"en": "Black", "es": "Negro", "ar": "Khal", "cat": "Colors"},
+    {"en": "White", "es": "Blanco", "ar": "Byad", "cat": "Colors"},
+    {"en": "Orange", "es": "Naranja", "ar": "Limouni", "cat": "Colors"},
+    {"en": "Pink", "es": "Rosa", "ar": "Wardi", "cat": "Colors"},
+    # Food
+    {"en": "Water", "es": "Agua", "ar": "Lma", "cat": "Food"},
+    {"en": "Bread", "es": "Pan", "ar": "Khobz", "cat": "Food"},
+    {"en": "Milk", "es": "Leche", "ar": "Hlib", "cat": "Food"},
+    {"en": "Coffee", "es": "Café", "ar": "9ahwa", "cat": "Food"},
+    {"en": "Tea", "es": "Té", "ar": "Atay", "cat": "Food"},
+    {"en": "Apple", "es": "Manzana", "ar": "Teffaha", "cat": "Food"},
+    {"en": "Chicken", "es": "Pollo", "ar": "Djaja", "cat": "Food"},
+    {"en": "Fish", "es": "Pescado", "ar": "Hout", "cat": "Food"},
+    {"en": "Sugar", "es": "Azúcar", "ar": "Sukkar", "cat": "Food"},
+    {"en": "I am hungry", "es": "Tengo hambre", "ar": "Ana ji3an", "cat": "Food"},
+    # Home
+    {"en": "House", "es": "Casa", "ar": "Dar", "cat": "Home"},
+    {"en": "Door", "es": "Puerta", "ar": "Bab", "cat": "Home"},
+    {"en": "Window", "es": "Ventana", "ar": "Charjam", "cat": "Home"},
+    {"en": "Room", "es": "Habitación", "ar": "Bit", "cat": "Home"},
+    {"en": "Kitchen", "es": "Cocina", "ar": "Kouzina", "cat": "Home"},
+    {"en": "Bed", "es": "Cama", "ar": "Namoussia", "cat": "Home"},
+    {"en": "Table", "es": "Mesa", "ar": "Tabla", "cat": "Home"},
+    {"en": "Chair", "es": "Silla", "ar": "Koursi", "cat": "Home"},
+    # Body
+    {"en": "Head", "es": "Cabeza", "ar": "Ras", "cat": "Body"},
+    {"en": "Eye", "es": "Ojo", "ar": "3in", "cat": "Body"},
+    {"en": "Hand", "es": "Mano", "ar": "Yed", "cat": "Body"},
+    {"en": "Foot", "es": "Pie", "ar": "Rejel", "cat": "Body"},
+    {"en": "Heart", "es": "Corazón", "ar": "9alb", "cat": "Body"},
+    {"en": "Mouth", "es": "Boca", "ar": "Foum", "cat": "Body"},
+    # Animals
+    {"en": "Cat", "es": "Gato", "ar": "9ett", "cat": "Animals"},
+    {"en": "Dog", "es": "Perro", "ar": "Kelb", "cat": "Animals"},
+    {"en": "Horse", "es": "Caballo", "ar": "3awd", "cat": "Animals"},
+    {"en": "Bird", "es": "Pájaro", "ar": "Tir", "cat": "Animals"},
+    {"en": "Cow", "es": "Vaca", "ar": "Bagra", "cat": "Animals"},
+    {"en": "Sheep", "es": "Oveja", "ar": "Kharouf", "cat": "Animals"},
+    # Travel
+    {"en": "Where is...?", "es": "¿Dónde está...?", "ar": "Fin kayn...?", "cat": "Travel"},
+    {"en": "Airport", "es": "Aeropuerto", "ar": "Matar", "cat": "Travel"},
+    {"en": "Hotel", "es": "Hotel", "ar": "Outil", "cat": "Travel"},
+    {"en": "Train", "es": "Tren", "ar": "Tran", "cat": "Travel"},
+    {"en": "Bus", "es": "Autobús", "ar": "Tobis", "cat": "Travel"},
+    {"en": "Car", "es": "Coche", "ar": "Tonobil", "cat": "Travel"},
+    {"en": "Street", "es": "Calle", "ar": "Zan9a", "cat": "Travel"},
+    {"en": "City", "es": "Ciudad", "ar": "Mdina", "cat": "Travel"},
+    {"en": "Ticket", "es": "Billete", "ar": "Tiki", "cat": "Travel"},
+    {"en": "Passport", "es": "Pasaporte", "ar": "Passeport", "cat": "Travel"},
+    # Shopping
+    {"en": "How much?", "es": "¿Cuánto cuesta?", "ar": "Bshhal?", "cat": "Shopping"},
+    {"en": "Expensive", "es": "Caro", "ar": "Ghali", "cat": "Shopping"},
+    {"en": "Cheap", "es": "Barato", "ar": "Rkhis", "cat": "Shopping"},
+    {"en": "Money", "es": "Dinero", "ar": "Flous", "cat": "Shopping"},
+    {"en": "Shop", "es": "Tienda", "ar": "Hanout", "cat": "Shopping"},
+    {"en": "Market", "es": "Mercado", "ar": "Sou9", "cat": "Shopping"},
+    {"en": "I want this", "es": "Quiero esto", "ar": "Bghit hadi", "cat": "Shopping"},
+    # Work
+    {"en": "Work", "es": "Trabajo", "ar": "Khedma", "cat": "Work"},
+    {"en": "Boss", "es": "Jefe", "ar": "Lmodir", "cat": "Work"},
+    {"en": "Money / Salary", "es": "Salario", "ar": "Salaire", "cat": "Work"},
+    {"en": "Tomorrow I work", "es": "Mañana trabajo", "ar": "Ghedda ghadi nekhdem", "cat": "Work"},
+    {"en": "I am tired", "es": "Estoy cansado", "ar": "Ana 3ayan", "cat": "Work"},
+    {"en": "School", "es": "Escuela", "ar": "Madrasa", "cat": "Work"},
+    {"en": "Book", "es": "Libro", "ar": "Ktab", "cat": "Work"},
+    # Emergency
+    {"en": "Help me", "es": "Ayúdame", "ar": "3awenni", "cat": "Emergency"},
+    {"en": "Doctor", "es": "Médico", "ar": "Tbib", "cat": "Emergency"},
+    {"en": "Hospital", "es": "Hospital", "ar": "Sbitar", "cat": "Emergency"},
+    {"en": "I am sick", "es": "Estoy enfermo", "ar": "Ana mrid", "cat": "Emergency"},
+    {"en": "Police", "es": "Policía", "ar": "Boulis", "cat": "Emergency"},
+    {"en": "Danger", "es": "Peligro", "ar": "Khatar", "cat": "Emergency"},
+    {"en": "Call an ambulance", "es": "Llama una ambulancia", "ar": "3ayet l ambulance", "cat": "Emergency"},
+    # Daily
+    {"en": "I love you", "es": "Te quiero", "ar": "Kanbghik", "cat": "Daily"},
+    {"en": "Today", "es": "Hoy", "ar": "Lyom", "cat": "Daily"},
+    {"en": "Tomorrow", "es": "Mañana", "ar": "Ghedda", "cat": "Daily"},
+    {"en": "Yesterday", "es": "Ayer", "ar": "Lbareh", "cat": "Daily"},
+    {"en": "Now", "es": "Ahora", "ar": "Daba", "cat": "Daily"},
+    {"en": "Later", "es": "Más tarde", "ar": "Men be3d", "cat": "Daily"},
+    {"en": "Good", "es": "Bueno", "ar": "Mzyan", "cat": "Daily"},
+    {"en": "Bad", "es": "Malo", "ar": "Khayeb", "cat": "Daily"},
+    {"en": "Big", "es": "Grande", "ar": "Kbir", "cat": "Daily"},
+    {"en": "Small", "es": "Pequeño", "ar": "Sghir", "cat": "Daily"},
+    {"en": "I understand", "es": "Entiendo", "ar": "Kanfhem", "cat": "Daily"},
+    {"en": "I don't understand", "es": "No entiendo", "ar": "Ma kanfhemch", "cat": "Daily"},
+]
+
+# Progress kaytsayeb f fichier JSON janb script
+PROGRESS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loughati_progress.json")
+
+points = 0
+favorites = []  # list dyal English words li tzadou f favorites
+
+
+def load_progress():
+    """Jib points w favorites mn fichier, ila kan."""
+    global points, favorites
+    try:
+        with open(PROGRESS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        points = int(data.get("points", 0))
+        favorites = list(data.get("favorites", []))
+    except (FileNotFoundError, ValueError, OSError):
+        points = 0
+        favorites = []
+
+
+def save_progress():
+    """Sayeb points w favorites f fichier."""
+    try:
+        with open(PROGRESS_FILE, "w", encoding="utf-8") as f:
+            json.dump({"points": points, "favorites": favorites}, f, ensure_ascii=False, indent=2)
+    except OSError:
+        print("Ma 9derch nsayeb progress.")
+
+
+def categories():
+    """List dyal categories bla tekrar, b tartib."""
+    result = []
+    for w in words:
+        if w["cat"] not in result:
+            result.append(w["cat"])
+    return result
+
+
+def show_words(lang):
+    print("\n--- L KALEMAT ---")
+    cats = categories()
+    print("0. Kolchi (all)")
+    for i, cat in enumerate(cats, 1):
+        print(f"{i}. {cat}")
+    choice = input("Khtar category (number): ").strip()
+    selected = None
+    if choice.isdigit() and 1 <= int(choice) <= len(cats):
+        selected = cats[int(choice) - 1]
+    elif choice != "0":
+        print("Ikhtiyar ghalat, ghadi nwrik kolchi.")
+    for w in words:
+        if selected is None or w["cat"] == selected:
+            print(f"{w[lang]}  =  {w['ar']}  [{w['cat']}]")
+
+
+def flashcards(lang):
+    print("\n--- FLASHCARDS ---")
+    print("Klik Enter bach tchouf tarjama, kteb q bach tkhrj")
+    deck = words[:]  # copy, bach ma nbedlouch list l asliya
+    random.shuffle(deck)
+    for w in deck:
+        x = input(f"\n{w[lang]} ... achno ma3naha? ").strip().lower()
+        if x == "q":
+            break
+        print(f"Ma3naha: {w['ar']}")
+
+
+def quiz(lang):
+    global points
+    print("\n--- QUIZ ---")
+    score = 0
+    questions = random.sample(words, 5)
+    for w in questions:
+        others = [x for x in words if x is not w]
+        options = random.sample(others, 2) + [w]
+        random.shuffle(options)
+
+        print(f"\nAchno ma3na '{w[lang]}' ?")
+        for i, o in enumerate(options, 1):
+            print(f"{i}. {o['ar']}")
+
+        answer = input("Khtar 1, 2 wla 3: ").strip()
+        # Validation: ila ma kanch number wla kharej 1-3, ma kayn crash
+        if not answer.isdigit() or not (1 <= int(answer) <= 3):
+            print(f"Jawab ma sahihch. Jawab sahih howa: {w['ar']}")
+            continue
+        if options[int(answer) - 1] is w:
+            print("Sahih! +10 points")
+            score += 10
+        else:
+            print(f"Ghalat! Jawab sahih howa: {w['ar']}")
+
+    points += score
+    save_progress()
+    print(f"\nSaliiti l quiz! Jebti {score}/50")
+    print(f"Points dyalek kamlin: {points}")
+
+
+def search():
+    word = input("\nKteb kalima b English, Spanish wla Darija: ").strip().lower()
+    if not word:
+        print("Ma ktebti walou.")
+        return
+    found = False
+    for w in words:
+        if word in w["en"].lower() or word in w["es"].lower() or word in w["ar"].lower():
+            print(f"English: {w['en']} | Spanish: {w['es']} | Darija: {w['ar']} [{w['cat']}]")
+            found = True
+    if not found:
+        print("Ma l9ina had l kalima.")
+
+
+def favorites_menu(lang):
+    print("\n--- FAVORITES ---")
+    print("1. Chouf favorites")
+    print("2. Zid kalima l favorites")
+    choice = input("Khtar 1 wla 2: ").strip()
+    if choice == "1":
+        if not favorites:
+            print("Ma 3ndek hta favorite daba.")
+        for en_word in favorites:
+            for w in words:
+                if w["en"] == en_word:
+                    print(f"{w[lang]} = {w['ar']} [{w['cat']}]")
+    elif choice == "2":
+        word = input("Kteb l kalima b English bach tzidha: ").strip().lower()
+        match = None
+        for w in words:
+            if w["en"].lower() == word:
+                match = w
+                break
+        if match is None:
+            print("Ma l9ina had l kalima. Jarreb b English, bhal: Hello")
+        elif match["en"] in favorites:
+            print("Had l kalima deja kayna f favorites.")
+        else:
+            favorites.append(match["en"])
+            save_progress()
+            print(f"Tzadat: {match[lang]} = {match['ar']}")
+    else:
+        print("Ikhtiyar ghalat.")
+
+
+def choose_language():
+    print("\nAchno bghiti t3allem?")
+    print("1. English")
+    print("2. Spanish")
+    choice = input("Khtar 1 wla 2: ").strip()
+    if choice == "2":
+        return "es"
+    if choice != "1":
+        print("Ikhtiyar ghalat, ghadi nkhtarou English.")
+    return "en"
+
+
+def main():
+    load_progress()
+    print("=== Loughati - Learn English & Spanish ===")
+    print(f"3ndek {len(words)} kalima, w points dyalek: {points}")
+    lang = choose_language()
+    lang_name = "English" if lang == "en" else "Spanish"
+
+    while True:
+        print(f"\n--- MENU ({lang_name}) | Points: {points} ---")
+        print("1. Chouf l kalemat (by category)")
+        print("2. Flashcards")
+        print("3. Quiz")
+        print("4. Search / 9elleb 3la kalima")
+        print("5. Favorites")
+        print("6. Beddel language")
+        print("7. Points w progress")
+        print("0. Khrouj / Exit")
+        choice = input("Khtar number: ").strip()
+
+        if choice == "1":
+            show_words(lang)
+        elif choice == "2":
+            flashcards(lang)
+        elif choice == "3":
+            quiz(lang)
+        elif choice == "4":
+            search()
+        elif choice == "5":
+            favorites_menu(lang)
+        elif choice == "6":
+            lang = choose_language()
+            lang_name = "English" if lang == "en" else "Spanish"
+        elif choice == "7":
+            print(f"\nPoints: {points}")
+            print(f"Favorites: {len(favorites)}")
+            print(f"Kalemat f app: {len(words)}")
+        elif choice == "0":
+            save_progress()
+            print("Bslama! Allah y3awnek f t3allom.")
+            break
+        else:
+            print("Ikhtiyar ghalat, jarreb number mn menu.")
+
+
+if __name__ == "__main__":
+    main()
